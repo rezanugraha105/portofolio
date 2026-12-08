@@ -1,0 +1,171 @@
+---
+import Layout from '../layouts/Layout.astro';
+import '../styles/pro.css';
+import { profile, lore, quests, items, skillBook, passives, support, guild, certs, award, contacts, formAction } from '../data/portfolio';
+
+// Recruiters look for experience first; the personal story sits lower.
+const nav = [
+  ['experience', 'Experience'], ['projects', 'Projects'], ['skills', 'Skills'],
+  ['education', 'Education'], ['about', 'About'], ['contact', 'Contact'],
+];
+const fact = (k: string) => profile.facts.find((f) => f.k === k)?.v;
+const link = (k: string) => contacts.find((c) => c.k === k);
+const email = link('Email');
+const socials = ['LinkedIn', 'GitHub', 'WhatsApp'].map(link).filter((c) => c?.href);
+---
+<Layout>
+  <header class="nav">
+    <div class="wrap nav-in">
+      <a class="brand" href="#top">{profile.name}</a>
+      <nav aria-label="Sections">
+        {nav.map(([id, label]) => <a href={`#${id}`}>{label}</a>)}
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero wrap">
+      <div class="hero-text">
+        <h1>Hi, I'm {profile.name.split(' ')[0]}.</h1>
+        <p class="role">{profile.role} · {fact('Location')}</p>
+        <p class="intro">{profile.bio}</p>
+        <div class="cta">
+          <a class="btn primary" href={profile.cv} download>Download CV</a>
+          {email && <a class="btn" href={email.href}>Email me</a>}
+        </div>
+        <p class="socials">
+          {socials.map((c) => <a class="link" href={c!.href} target="_blank" rel="noopener">{c!.k}</a>)}
+        </p>
+      </div>
+      <img class="photo" src={profile.photo} alt={`Photo of ${profile.name}`} width="360" height="440" />
+    </section>
+
+    <section id="experience" class="sec wrap">
+      <h2 data-r>Experience</h2>
+      <div class="sec-body">
+        {quests.map((q) => {
+          const [title, place] = q.role.split(' · ');
+          return (
+            <article class="job" data-r>
+              <header class="job-head">
+                <div>
+                  <h3>{title}, <span class="org">{q.company}</span></h3>
+                  <p class="muted small">{q.type}{place && ` · ${place}`}</p>
+                </div>
+                <p class="date">{q.date}</p>
+              </header>
+              <p>{q.summary}</p>
+              <ul class="bullets">{q.objectives.map((o) => <li>{o.text}</li>)}</ul>
+              <p class="tech">{q.rewards.join(' · ')}</p>
+            </article>
+          );
+        })}
+      </div>
+    </section>
+
+    <section id="projects" class="sec wrap">
+      <h2 data-r>Projects</h2>
+      <div class="sec-body projects">
+        {items.map((p) => (
+          <article class="project" data-r>
+            {p.image && <div class="shot"><img src={p.image} alt={`Screenshot of ${p.title}`} loading="lazy" width="1280" height="800" /></div>}
+            <div class="project-body">
+              <p class="muted small">{p.kicker}</p>
+              <h3>{p.title}</h3>
+              <p>{p.challenge}</p>
+              <details class="more">
+                <summary>What I did</summary>
+                <ul class="bullets">{p.built.map((b) => <li>{b}</li>)}</ul>
+              </details>
+              <p class="tech">{p.stack.map((s) => s.name).join(' · ')}</p>
+              {p.github && <a class="link small" href={p.github} target="_blank" rel="noopener">Source on GitHub ↗</a>}
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section id="skills" class="sec wrap">
+      <h2 data-r>Skills</h2>
+      <div class="sec-body">
+        {skillBook.map((g) => (
+          <div class="skill-row" data-r>
+            <h3 class="label">{g.label}</h3>
+            <ul class="chips">{g.skills.map((s) => <li>{s.icon && <i class={s.icon} style={`color:${s.color}`} aria-hidden="true"></i>}{s.name}</li>)}</ul>
+          </div>
+        ))}
+        <div class="skill-row" data-r>
+          <h3 class="label">Concepts</h3>
+          <p>{passives.join(', ')}</p>
+        </div>
+        <div class="skill-row" data-r>
+          <h3 class="label">Working style</h3>
+          <p>{support.join(', ')}</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="education" class="sec wrap">
+      <h2 data-r>Education</h2>
+      <div class="sec-body">
+        <article class="job" data-r>
+          <header class="job-head">
+            <div>
+              <h3>{guild.school}</h3>
+              <p class="muted small">{guild.program}</p>
+            </div>
+            <p class="date">{guild.date}</p>
+          </header>
+          <p>GPA <b>{guild.gpa}</b>. Coursework: {guild.coursework}</p>
+          <ul class="bullets">{guild.bootcamps.map((b) => <li>{b}</li>)}</ul>
+        </article>
+        <div class="award" data-r>
+          <p class="small accent">★ {award.label}</p>
+          <h3>{award.title}</h3>
+          <p class="muted">{award.desc}</p>
+        </div>
+        <div data-r>
+          <h3 class="label">Certifications</h3>
+          <ul class="bullets">{certs.map((c) => <li>{c}</li>)}</ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="about" class="sec wrap">
+      <h2 data-r>About</h2>
+      <div class="sec-body about" data-r>
+        {profile.about.map((t) => <p>{t}</p>)}
+        <details class="more">
+          <summary>Read the longer story</summary>
+          {lore.map((c) => <><h3>{c.head}</h3><p>{c.body}</p></>)}
+        </details>
+      </div>
+    </section>
+
+    <section id="contact" class="sec wrap">
+      <h2 data-r>Contact</h2>
+      <div class="sec-body contact">
+        <div data-r>
+          <p class="big">Want to work together, or just say hi?</p>
+          {email && <p><a class="mail" href={email.href}>{email.v}</a></p>}
+          <dl class="facts">
+            {contacts.filter((c) => c.k !== 'Email').map((c) => (
+              <div><dt>{c.k}</dt><dd>{c.href ? <a class="link" href={c.href} target="_blank" rel="noopener">{c.v}</a> : c.v}</dd></div>
+            ))}
+          </dl>
+        </div>
+        <form class="form" action={formAction} method="POST" data-ajax data-r>
+          <label>Name<input type="text" name="name" required autocomplete="name" /></label>
+          <label>Email<input type="email" name="email" required autocomplete="email" /></label>
+          <label>Message<textarea name="message" rows="5" required></textarea></label>
+          <button class="btn primary" type="submit">Send</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot wrap">
+    <p>© {new Date().getFullYear()} {profile.name}</p>
+    <a class="link" href="/play">There's also a small RPG version of this site ▶</a>
+  </footer>
+</Layout>

@@ -1,0 +1,37 @@
+/* Shared by every page, whatever its theme. */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: calc(var(--hud-h, 64px) + 16px); }
+a { color: inherit; text-decoration: none; }
+img { display: block; max-width: 100%; }
+ul { list-style: none; }
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.skip { position: absolute; left: -9999px; top: 8px; z-index: 2000; padding: 8px 12px; }
+.skip:focus { left: 8px; }
+
+/* Reveal on scroll (delay set per item by game.ts for a stagger) */
+[data-r] { opacity: 0; transform: translateY(24px); transition: opacity .45s steps(5), transform .45s steps(5); }
+[data-r].on { opacity: 1; transform: none; }
+
+/* Toasts: layout + motion here, colors/fonts in each theme */
+.toasts { position: fixed; top: calc(var(--hud-h, 64px) + 18px); right: 16px; z-index: 600; display: grid; gap: 10px; pointer-events: none; }
+.toast { display: flex; align-items: center; gap: 12px; padding: 12px 16px; animation: toast-in .3s steps(4) both, toast-out .3s steps(4) 2.8s forwards; }
+.toast b { font-weight: normal; display: block; }
+.toast .ico { font-size: 22px; }
+@keyframes toast-in { from { transform: translateX(120%); } }
+@keyframes toast-out { to { transform: translateX(120%); opacity: 0; } }
+
+/* ── Page transition between / and /play (cross-document View Transitions) ── */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root) { animation: wipe-out .4s steps(8) both; }
+  ::view-transition-new(root) { animation: wipe-in .4s steps(8) both; }
+}
+@keyframes wipe-out { to { clip-path: inset(0 0 100% 0); } }
+@keyframes wipe-in { from { clip-path: inset(100% 0 0 0); } }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  [data-r] { opacity: 1; transform: none; }
+}

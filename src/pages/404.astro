@@ -1,0 +1,23 @@
+---
+import Layout from '../layouts/Layout.astro';
+import '../styles/rpg.css';
+---
+<Layout title="Game Over — Reza Nugraha" skip="#over">
+  <main class="over" id="over" tabindex="-1">
+    <h1 class="pixel">GAME OVER</h1>
+    <p class="muted">404 · This area of the map doesn't exist.</p>
+    <p class="pixel ask">CONTINUE?</p>
+    <ul class="menu" data-menu>
+      <li><a href="/">Yes — back to home</a></li>
+      <li><a href="/play">Explore the map</a></li>
+    </ul>
+  </main>
+</Layout>
+
+<style>
+  .over { min-height: 100svh; display: grid; place-content: center; justify-items: center; gap: 22px; text-align: center; padding: 24px; outline: none; }
+  h1 { font-size: clamp(28px, 7vw, 56px); color: #e4572e; text-shadow: 4px 4px 0 #000; animation: over-drop .6s steps(6) both; }
+  .ask { font-size: 12px; color: var(--gold); animation: blink 1s steps(1) infinite; }
+  .menu { text-align: left; }
+  @keyframes over-drop { from { transform: translateY(-60px); opacity: 0; } }
+</style>
