@@ -1,0 +1,190 @@
+---
+import Layout from '../layouts/Layout.astro';
+import '../styles/rpg.css';
+import { profile, quests, items, skillBook, passives, support, guild, certs, award, contacts } from '../data/portfolio';
+
+// One keeper NPC per building. `id` matches the building letter in src/scripts/play.ts MAP;
+// `sprite` is a tile index in the Tiny Dungeon sheet (12 columns).
+const buildings = [
+  { id: 'A', name: "Reza's House", section: 'about', npc: 'Old Neighbor', sprite: 100 },
+  { id: 'B', name: 'Guild Hall · Quests', section: 'quests', npc: 'Guild Master', sprite: 96 },
+  { id: 'C', name: 'Item Shop · Projects', section: 'inventory', npc: 'Merchant', sprite: 86 },
+  { id: 'D', name: 'Library · Skills', section: 'skills', npc: 'Librarian', sprite: 84 },
+  { id: 'E', name: 'Trophy Hall', section: 'achievements', npc: 'Champion', sprite: 87 },
+  { id: 'F', name: 'Inn · Save Point', section: 'contact', npc: 'Innkeeper', sprite: 99 },
+];
+---
+<Layout title="Play — Reza Nugraha's World" skip="#world">
+  <div class="play" id="play">
+    <canvas id="world" tabindex="-1" aria-label="Explorable pixel map of Reza's portfolio. Use arrow keys to walk and E to talk to the people at each building." role="img"></canvas>
+
+    <div class="loading" id="loading" aria-live="polite">
+      <p class="pixel">NOW LOADING<span class="dots">...</span></p>
+    </div>
+
+    <div class="topbar">
+      <a class="btn btn-ghost" href="/">← Normal mode</a>
+      <p class="pixel explored" id="explored" aria-live="polite"></p>
+      <button class="hud-sfx" type="button" aria-pressed="false">♪ SFX OFF</button>
+      <p class="pixel hint">Arrows/WASD walk · E talk</p>
+    </div>
+
+    <div class="pad" aria-hidden="true">
+      <button data-dir="up">▲</button>
+      <button data-dir="left">◀</button>
+      <button data-dir="right">▶</button>
+      <button data-dir="down">▼</button>
+      <button class="a" data-act>A</button>
+    </div>
+
+    <div class="panel talk-box" id="talk" role="dialog" aria-modal="false" aria-labelledby="talk-name" aria-live="polite">
+      <div class="portrait" id="portrait" aria-hidden="true"></div>
+      <div class="talk-main">
+        <p class="talk-name" id="talk-name"></p>
+        <div class="talk-page" id="talk-page"></div>
+      </div>
+      <p class="talk-foot pixel">
+        <a class="more" id="more" href="/">Open full section →</a>
+        <span><span id="talk-count"></span> · E / click next · Esc close <span class="next" id="talk-next">▼</span></span>
+      </p>
+    </div>
+  </div>
+
+  <!-- Conversation pages, rendered at build time from portfolio data. Each .page is one dialog screen. -->
+  <template id="t-S">
+    <div class="page"><p>Welcome, traveler! This is the world of <b class="gold">{profile.name}</b>, {profile.className}.</p></div>
+    <div class="page"><p>Every building has someone who knows Reza. Walk up to them and press <b class="gold">E</b> to talk.</p></div>
+    <div class="page"><p class="muted">Sprites: Tiny Town &amp; Tiny Dungeon by <a href="https://kenney.nl" target="_blank" rel="noopener">Kenney</a> (CC0).</p></div>
+  </template>
+
+  <template id="t-A">
+    <div class="page"><p>Oh, a visitor! This is Reza's house. He's out building something again — let me tell you about him.</p></div>
+    <div class="page"><p>"{profile.tagline}" — that's what he always says.</p><p>{profile.bio}</p></div>
+    <div class="page"><ul class="kv">{profile.facts.map((f) => <li><span>{f.k}</span>{f.v}</li>)}</ul></div>
+    <div class="page"><p>Lately he's been leveling up in <b class="gold">{profile.learning}</b>. That boy never stops learning!</p></div>
+  </template>
+
+  <template id="t-B">
+    <div class="page"><p>Welcome to the Guild Hall. Reza has completed {quests.length} quests for us. Here's the record.</p></div>
+    {quests.map((q) => (
+      <div class="page">
+        <p class="gold">✔ {q.company}</p>
+        <p class="muted">{q.role} · {q.date}</p>
+        <p>{q.summary}</p>
+      </div>
+    ))}
+  </template>
+
+  <template id="t-C">
+    <div class="page"><p>Welcome, welcome! Finest items in town — every one crafted by Reza himself.</p></div>
+    {items.map((it) => (
+      <div class="page">
+        <p><span class={`rar ${it.rarity}`}>[{it.rarity}]</span> <b>{it.title}</b></p>
+        <p class="muted">{it.kicker}</p>
+        <p>{it.challenge}</p>
+      </div>
+    ))}
+  </template>
+
+  <template id="t-D">
+    <div class="page"><p>Shh... this is the library. These are the spellbooks Reza has studied.</p></div>
+    {skillBook.map((g) => <div class="page"><p class="gold">{g.label}</p><p>{g.skills.map((s) => s.name).join(' · ')}</p></div>)}
+    <div class="page"><p class="gold">Passive skills</p><p>{passives.join(' · ')}</p></div>
+    <div class="page"><p class="gold">Support skills</p><p>{support.join(' · ')}</p></div>
+  </template>
+
+  <template id="t-E">
+    <div class="page"><p>Behold, the Trophy Hall! Reza earned his place here.</p></div>
+    <div class="page"><p class="gold">★ {award.title}</p><p>{award.desc}</p></div>
+    <div class="page"><p class="gold">{guild.school}</p><p>{guild.program} · {guild.date}</p><p>GPA <b class="gold">{guild.gpa}</b></p></div>
+    <div class="page"><ul class="kv">{certs.map((c) => <li>🏅 {c}</li>)}</ul></div>
+  </template>
+
+  <template id="t-F">
+    <div class="page"><p>Welcome to the Inn, traveler! Looking for Reza? He's open to full-time roles and freelance quests.</p></div>
+    <div class="page">
+      <p>Leave him a message here:</p>
+      <ul class="kv">{contacts.filter((c) => c.href).map((c) => <li><span>{c.k}</span><a href={c.href} target="_blank" rel="noopener">{c.v}</a></li>)}</ul>
+    </div>
+    <div class="page"><p>Or take his <a href={profile.cv} download>adventurer's record (CV)</a> with you. Safe travels!</p></div>
+  </template>
+
+  <script is:inline define:vars={{ buildings }}>window.__BUILDINGS__ = buildings;</script>
+  <script>import '../scripts/play.ts';</script>
+</Layout>
+
+<style>
+  .play { position: fixed; inset: 0; background: #000; }
+  .play::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(ellipse at center, transparent 40%, rgba(5,4,15,.55));
+    opacity: 0; transition: opacity .3s steps(4);
+  }
+  .play.talking::after { opacity: 1; }
+  canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
+
+  .loading {
+    position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; background: var(--bg);
+    transition: opacity .4s steps(4), visibility 0s .4s;
+  }
+  .loading.done { opacity: 0; visibility: hidden; }
+  .loading .pixel { font-size: 12px; color: var(--gold); }
+  .dots { display: inline-block; width: 3ch; overflow: hidden; vertical-align: bottom; animation: dots 1.2s steps(4) infinite; }
+  @keyframes dots { from { width: 0; } to { width: 4ch; } }
+
+  .topbar { position: absolute; top: 12px; left: 12px; right: 12px; z-index: 2; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; pointer-events: none; }
+  .topbar > * { pointer-events: auto; }
+  canvas:focus { outline: none; }
+  .explored { font-size: 9px; color: var(--gold); background: rgba(0,0,0,.6); padding: 8px 10px; }
+  .explored.done { color: var(--xp); }
+  .topbar .hud-sfx { background: rgba(0,0,0,.6); }
+  .hint { font-size: 9px; color: var(--ink); background: rgba(0,0,0,.6); padding: 8px 10px; }
+
+  .talk-box {
+    position: absolute; left: 50%; bottom: 16px; z-index: 3;
+    width: min(780px, calc(100% - 24px)); max-height: 44svh; overflow-y: auto; /* keep the player visible above */
+    display: grid; grid-template-columns: 104px 1fr; gap: 6px 20px; cursor: pointer;
+    visibility: hidden; transform: translate(-50%, calc(100% + 32px));
+    transition: transform .28s steps(6), visibility 0s .28s;
+  }
+  .talk-box.show { visibility: visible; transform: translate(-50%, 0); transition: transform .28s steps(6); }
+  .portrait {
+    --sz: 96px;
+    width: var(--sz); height: var(--sz); border: 4px solid var(--line); background-color: #3b3478;
+    background-image: url('/play/dungeon.png'); background-repeat: no-repeat;
+    background-size: calc(var(--sz) * 12) calc(var(--sz) * 11);
+    background-position: calc(var(--col) * var(--sz) * -1) calc(var(--row) * var(--sz) * -1);
+    image-rendering: pixelated; box-shadow: 0 0 0 3px #000;
+  }
+  .talk-box.show .portrait { animation: talkbob .5s steps(2) infinite; }
+  @keyframes talkbob { 50% { transform: translateY(-3px); } }
+  .portrait.sign { background-image: none; display: grid; place-items: center; font-size: 44px; }
+  .talk-name { font-family: var(--pixel); font-size: 10px; color: var(--gold); margin-bottom: 10px; }
+  .talk-page { display: grid; gap: 8px; min-height: 4.2em; font-size: 23px; }
+  .talk-page :global(.kv) { display: grid; gap: 4px; }
+  .talk-page :global(.kv span) { color: var(--muted); margin-right: 10px; }
+  .talk-page :global(.rar) { text-transform: uppercase; }
+  .talk-page :global(.legendary) { color: var(--legendary); }
+  .talk-page :global(.epic) { color: var(--epic); }
+  .talk-page :global(a) { color: var(--gold); text-decoration: underline; }
+  .talk-foot { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 9px; margin-top: 8px; color: var(--muted); }
+  .more { color: var(--gold); }
+  .next { color: var(--gold); visibility: hidden; }
+  .next.on { visibility: visible; animation: blink .8s steps(1) infinite; }
+
+  .pad { position: absolute; left: 16px; bottom: 16px; z-index: 2; display: none; grid-template: repeat(3, 52px) / repeat(3, 52px); gap: 4px; }
+  .pad button { font-size: 18px; background: rgba(29,26,58,.85); color: var(--ink); border: 3px solid var(--line); border-radius: 8px; touch-action: none; user-select: none; }
+  .pad button:active { background: var(--panel-in); transform: scale(.94); }
+  .pad [data-dir='up'] { grid-area: 1 / 2; }
+  .pad [data-dir='left'] { grid-area: 2 / 1; }
+  .pad [data-dir='right'] { grid-area: 2 / 3; }
+  .pad [data-dir='down'] { grid-area: 3 / 2; }
+  .pad .a { position: fixed; right: 20px; bottom: 40px; width: 72px; height: 72px; border-radius: 50%; background: var(--gold); color: #1a1300; font-family: var(--pixel); }
+  .play.talking .pad [data-dir] { opacity: .3; }
+  @media (hover: none) and (pointer: coarse) {
+    .pad { display: grid; }
+    .hint { display: none; }
+    .talk-box { bottom: 130px; grid-template-columns: 64px 1fr; }
+    .portrait { --sz: 64px; }
+  }
+</style>

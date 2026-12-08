@@ -1,0 +1,35 @@
+---
+import '../styles/base.css';
+const { title = 'Reza Nugraha — Fullstack Developer', skip = '#top' } = Astro.props;
+const description = 'Reza Nugraha — Fullstack Developer (Laravel, Flask, Node.js) in Bogor, Indonesia. Production web systems from database to UI. Open to full-time and freelance roles.';
+// Social previews need absolute URLs.
+const image = new URL('/assets/profile.webp', Astro.site);
+const url = new URL(Astro.url.pathname.replace(/(.)\/$/, '$1'), Astro.site);
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={url} />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content={url} />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:image" content={image} />
+  <meta name="twitter:card" content="summary" />
+  <meta name="theme-color" content="#0d0b1e" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'><path fill='%23ffcc4d' d='M1 3h1V2h1v1h2V2h1v1h1v2H6v1H5v1H3V6H2V5H1z'/></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/devicon@2.18.0/devicon.min.css" />
+</head>
+<body>
+  {skip && <a class="skip" href={skip}>Skip to content</a>}
+  <slot />
+  <script>import '../scripts/game.ts';</script>
+</body>
+</html>
